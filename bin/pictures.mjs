@@ -103,7 +103,7 @@ if (command === 'run') {
   await mkdir(join(out, 'pictures'), { recursive: true })
   await cp(join(HOME, 'pictures.js'), join(out, 'pictures', 'pictures.js'))
   const code = await readFile(resolve(file), 'utf8')
-  if (/\b(THREE|addons)\s*\./.test(code)) await cp(join(HOME, 'three'), join(out, 'pictures', 'three'), { recursive: true })
+  if (/\b(THREE|addons)\s*\./.test(code) || /\b(?:loadModel|load_model)\s*\(/.test(code)) await cp(join(HOME, 'three'), join(out, 'pictures', 'three'), { recursive: true })
   // SQLite goes with a scene that opens a database.
   if (/\bopen(Database|_database)\s*\(/.test(code)) await cp(join(HOME, 'sqlite'), join(out, 'pictures', 'sqlite'), { recursive: true })
   // Sound, on-screen controls, scenes, sheet music and effects go with a scene that uses them, by the same test the scene is run with.

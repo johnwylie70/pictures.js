@@ -439,6 +439,39 @@ Every object has these:
 
 To change many objects, keep them in an array and loop over it, or `traverse` the group they are in.
 
+## Models
+
+A model is a 3D object made in another program (Blender, an online library) and saved as a file: `.glb`, `.gltf`, `.obj` or `.stl`. Put the file beside the scene and load it.
+
+| Code | What it does |
+|---|---|
+| `const phone = await loadModel("phone.glb")` | Loads a model from a path beside the scene, as one `THREE.Group` to add to the scene |
+| `loadModel("phone.glb", { fit: 2 })` | Scales it so its longest side is 2 and centres it |
+| `{ center: false }` | Keeps the model where its file put it (centring is on only with `fit`) |
+| `{ doubleSided: true }` | Draws both faces of every surface, for a model with one-sided planes |
+| `{ shadows: true }` | Every part casts and receives shadows |
+| `{ color: "#cbd5e1" }` | The colour of an `.stl`, which has none of its own |
+| `phone.find("Screen")` | The first part whose name or material name is `"Screen"` (not case sensitive; part of a name is tried when no whole name matches), or `null`: for putting a picture on a screen |
+| `phone.find_all("Glass")` | Every such part, in a list |
+| `phone.hide("Glass")` | Switches every such part off; gives how many |
+| `phone.animations` | The clips a `.glb` carries; play them with `THREE.AnimationMixer` |
+
+A scene that names `loadModel`, `GLTFLoader`, `OBJLoader`, `STLLoader`, `MeshoptDecoder` or `RoomEnvironment` is also given those in `addons`, to drive a loader yourself or light a model with `RoomEnvironment`. A `.glb` compressed with meshopt opens with no setup; DRACO compression is not supported. The loaders are in `three/models.js`, fetched only by a scene that uses them.
+
+```js
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+renderer.setSize(width, height, false)
+const scene = new THREE.Scene()
+const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100)
+camera.position.set(0, 1, 5)
+scene.add(new THREE.HemisphereLight("white", "#334155", 3))
+const model = await loadModel("rtx-5090.glb", { fit: 3 })
+scene.add(model)
+new addons.OrbitControls(camera, canvas)
+
+function draw() { renderer.render(scene, camera) }
+```
+
 ## Textures
 
 A texture is a picture wrapped round a surface. Give it to a material as `map: texture`.

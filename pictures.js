@@ -16,6 +16,10 @@
  *   degrees                 an angle said in degrees, wherever an angle is wanted: `ship.angle = degrees(90)`
  *   canvas                  the canvas itself, for 3D and for event listeners
  *   THREE, addons           three.js and addons.OrbitControls (a 3D scene)
+ *   loadModel               a 3D model from a file beside the scene (.glb .gltf .obj .stl): `const phone = await loadModel("phone.glb", { fit: 2 })`
+ *                           gives a Group to add to the scene; `phone.find("Screen")` finds a mesh by its name or material name.
+ *                           A scene that names loadModel, GLTFLoader, OBJLoader, STLLoader or RoomEnvironment also gets them in addons
+ *                           (options and the rest: three/models.js, the file that does the work)
  *   width, height           the canvas size in screen points; they follow a resize
  *   pixelRatio              real pixels per screen point
  *   frame, flush, sleep     used with `await`: the next frame, or a pause in seconds
@@ -107,7 +111,7 @@ const AsyncFunction = (async () => {}).constructor
 
 /** The names a scene is given, in the order they are passed. */
 const GIVEN = ['__loop', 'ctx', 'canvas', 'THREE', 'addons', 'frame', 'vsync', 'flush', 'sleep', 'keys', 'mouse', 'pressed', 'released',
-  'touches', 'pinch', 'circle', 'rect', 'line', 'text', 'background', 'triangle', 'ellipse', 'polygon', 'star', 'picture', 'random', 'pick', 'degrees', 'Sprite', 'remove', 'loadImage', 'load_image', 'loadText', 'load_text', 'loadJSON', 'load_json', 'saveText', 'save_text', 'saveJSON', 'save_json', 'openDatabase', 'open_database', 'loadFont', 'load_font', 'save', 'load', 'use', 'measure']
+  'touches', 'pinch', 'circle', 'rect', 'line', 'text', 'background', 'triangle', 'ellipse', 'polygon', 'star', 'picture', 'random', 'pick', 'degrees', 'Sprite', 'remove', 'loadImage', 'load_image', 'loadModel', 'load_model', 'loadText', 'load_text', 'loadJSON', 'load_json', 'saveText', 'save_text', 'saveJSON', 'save_json', 'openDatabase', 'open_database', 'loadFont', 'load_font', 'save', 'load', 'use', 'measure']
 /**
  * SOUND AND ON-SCREEN CONTROLS are two sibling libraries, each in a folder beside this file (`sound`,
  * `dials`) and each loaded only for a scene that uses one of its names (see `usesAny`). These are
@@ -534,7 +538,11 @@ const takesSize = (fn) => fn.length === 1 &&
 const edgeWanted = (edge, a, b, c, d) => a === undefined || a === edge || b === edge || c === edge || d === edge
 
 /** A 3D scene names THREE in its code (not in a comment or a string); only then is three.js loaded, and no 2D context is made. */
-const uses3D = (source) => /\b(?:THREE|addons)\s*\./.test(codeOf(source))
+const uses3D = (source) => /\b(?:THREE|addons)\s*\./.test(codeOf(source)) || /\b(?:loadModel|load_model)\s*\(/.test(codeOf(source))
+/** MODEL LOADING: a scene that names a model loader (or loadModel) is also given three/models.js (loaders and loadModel). */
+const MODEL_NAMES = /\b(?:loadModel|load_model|GLTFLoader|OBJLoader|STLLoader|MeshoptDecoder|RoomEnvironment)\b/
+let modelsLib = null
+const loadModels = () => (modelsLib ??= import(new URL('three/models.js', BASE).href))
 
 /**
  * The names a scene's own functions are handed: `function f(a, progress = 1) { … }`, `(x, light) => …`, `number => …`.
@@ -1001,7 +1009,9 @@ export function runScene(container, options = {}) {
       const wantsSound = wantsNotation || usesAny(code, SOUND_NAMES) || midiHooks.length > 0 || (wantsVoice && (!!voiceHost(options) || !!(options.stepped ?? options.sound?.stepped))), wantsControls = usesAny(code, DIAL_NAMES)
       const wantsScenes = usesScenes(code)
       const wantsEffects = usesAny(code, EFFECT_NAMES)
-      const [{ THREE, addons }, soundLib, controlsLib, scenesLib, notationLib, effectsLib, mannersLib, kineticLib, voiceLib, codealongLib, previewVoiceLib] = await Promise.all([is3D ? loadThree() : {}, wantsSound && loadSibling('sound'), wantsControls && loadSibling('dials'), wantsScenes && loadSibling('scenes'), wantsNotation && loadSibling('notation'), wantsEffects && loadSibling('effects'), usesAny(code, MANNERS_NAMES) && loadSibling('manners'), (usesAny(code, KINETIC_NAMES) || usesAny(code, CODEALONG_NAMES)) && loadSibling('kinetic'), wantsVoice && loadSibling('voice'), usesAny(code, CODEALONG_NAMES) && loadSibling('codealong'), usesAny(code, CODEALONG_NAMES) && !wantsVoice && /\b(?:say|mouth)\s*\(/.test(source) && loadSibling('voice')])
+      let [{ THREE, addons }, soundLib, controlsLib, scenesLib, notationLib, effectsLib, mannersLib, kineticLib, voiceLib, codealongLib, previewVoiceLib, models] = await Promise.all([is3D ? loadThree() : {}, wantsSound && loadSibling('sound'), wantsControls && loadSibling('dials'), wantsScenes && loadSibling('scenes'), wantsNotation && loadSibling('notation'), wantsEffects && loadSibling('effects'), usesAny(code, MANNERS_NAMES) && loadSibling('manners'), (usesAny(code, KINETIC_NAMES) || usesAny(code, CODEALONG_NAMES)) && loadSibling('kinetic'), wantsVoice && loadSibling('voice'), usesAny(code, CODEALONG_NAMES) && loadSibling('codealong'), usesAny(code, CODEALONG_NAMES) && !wantsVoice && /\b(?:say|mouth)\s*\(/.test(source) && loadSibling('voice'), is3D && MODEL_NAMES.test(code) && loadModels()])
+      // MODEL LOADING: this scene's own addons (the shared table is left alone) and its loadModel.
+      if (models) addons = { ...addons, GLTFLoader: models.GLTFLoader, OBJLoader: models.OBJLoader, STLLoader: models.STLLoader, MeshoptDecoder: models.MeshoptDecoder, RoomEnvironment: models.RoomEnvironment }
       if (!live()) return
       // three.js loaders take the same table (one scene to a page when it is used).
       if (THREE && files) THREE.DefaultLoadingManager.setURLModifier((url) => files[url] || url)
@@ -1267,6 +1277,8 @@ export function runScene(container, options = {}) {
         img.src = at(src)
         return changeable(img)
       }
+      // MODEL LOADING (three/models.js): the path is resolved like loadImage's (the scene's files, then beside the scene).
+      const loadModel = models ? models.makeLoadModel(at) : () => { throw new Error('loadModel needs a 3D scene') }
       // --- the methods of a picture (see PICTURE METHODS): the host's, under both spellings
       const artist = options.pictures || null
       const can = new Map((artist?.methods || []).map((m) => [camel(m.name), m]))
@@ -2145,7 +2157,7 @@ export function runScene(container, options = {}) {
         return
       }
       const given = { measure, __loop, ctx, canvas, THREE, addons, frame, vsync: frame, flush: frame, sleep, keys, mouse, pressed, released, touches, pinch, circle, rect, line, text, background, triangle, ellipse, polygon, star, picture, random, pick, degrees, Sprite, remove,
-        loadImage, load_image: loadImage, loadText, load_text: loadText, loadJSON, load_json: loadJSON, saveText, save_text: saveText, saveJSON, save_json: saveJSON, openDatabase, open_database: openDatabase,
+        loadImage, load_image: loadImage, loadModel, load_model: loadModel, loadText, load_text: loadText, loadJSON, load_json: loadJSON, saveText, save_text: saveText, saveJSON, save_json: saveJSON, openDatabase, open_database: openDatabase,
         loadFont, load_font: loadFont, save, load, use }
       const begun = scene(...GIVEN.map((n) => given[n]), ...Object.values(more), (set) => { setSize = set; resize() })
       status('running')

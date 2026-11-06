@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### New
+
+- **3D models**: `const model = await loadModel("phone.glb", { fit: 2 })` opens a `.glb`, `.gltf`, `.obj` or `.stl` file beside the scene as one `THREE.Group`: `fit` scales and centres it, `center`, `doubleSided`, `shadows` and `color` (for an `.stl`) are options, and the group has `find(name)`, `find_all(name)` and `hide(name)` for the part with that name or material name (to put a picture on a screen), and `animations`. A `.glb` compressed with meshopt opens without setup. A scene that names `loadModel` or a loader also gets `GLTFLoader`, `OBJLoader`, `STLLoader`, `MeshoptDecoder` and `RoomEnvironment` in `addons`. The loaders are vendored in `three/` (`three/models.js` and the three.js addons it imports) and fetched only by a scene that names them. New docs section, Models, in 3D functions.
+
 ## 0.2.0 (2026-10-18)
 
 Everything written for 0.1.0 still runs, and a scene that uses nothing below loads exactly what it did.
