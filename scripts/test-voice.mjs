@@ -302,7 +302,7 @@ for (const name of ['chromium', 'webkit']) {
   await begin(page, 'function draw() {\n  background("navy")\n  circle(100, 100, 40, "gold")\n}\nwindow.handed = arguments.length\n')
   await page.evaluate(() => window.settle(300))
   got = { requests: [...requests], asked: await page.evaluate(() => micAsked.length), told: await page.evaluate(() => told), handed: await page.evaluate(() => handed) }
-  say(same(got.requests, ['/test.html', '/pictures.js']) && got.asked === 0 && !got.told.length && got.handed === 49, name, 'a plain scene asks for pictures.js and nothing else, is handed the names it always was, and no microphone is asked for', got)
+  say(same(got.requests, ['/test.html', '/pictures.js']) && got.asked === 0 && !got.told.length && got.handed === 51, name, 'a plain scene asks for pictures.js and nothing else, is handed the names it always was, and no microphone is asked for', got)
   requests.length = 0
   await begin(page, 'const lead = makeSynth("lead")\nlead.voice = "robot"\nlead.pitchShift = 5\nfunction onMouseDown() { lead.play("C4", 0.3) }\nwindow.have = [typeof useMicrophone, typeof use_microphone, typeof recordSound, typeof record_sound, typeof saveSound, typeof save_sound, typeof startRecording, typeof stop_recording, typeof recordOutput, typeof stopMicrophone, typeof voiceNames, typeof receiveSoundEvents]\nwindow.voices = voiceNames()\n')
   got = { on: await on(page) }

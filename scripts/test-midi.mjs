@@ -178,7 +178,7 @@ for (const name of ['chromium', 'webkit']) {
   await begin(page, 'function draw() {\n  background("navy")\n  circle(100, 100, 40, "gold")\n}\nwindow.handed = arguments.length\n')
   await page.evaluate(() => window.settle(300))
   got = { requests: [...requests], handed: await page.evaluate(() => window.handed), opened: await page.evaluate(() => midi.opened), told: await page.evaluate(() => told) }
-  say(same(got, { requests: ['/test.html', '/pictures.js'], handed: 49, opened: 0, told: [] }), name, 'a plain scene asks for pictures.js and nothing else, is handed the names it always was, and MIDI is never opened', got)
+  say(same(got, { requests: ['/test.html', '/pictures.js'], handed: 51, opened: 0, told: [] }), name, 'a plain scene asks for pictures.js and nothing else, is handed the names it always was, and MIDI is never opened', got)
   requests.length = 0
   await begin(page, LASER + 'const lead = makeSynth("lead")\nlead.play("C4", 0.2)\n')
   await until(page, 'scene.sound && scene.sound.state !== "loading"')

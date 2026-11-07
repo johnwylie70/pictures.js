@@ -45,7 +45,7 @@ const DARK = 'function draw() {\n  window.draws++\n  background("#0b1020")\n  ci
 const LIGHT = 'function draw() {\n  window.draws++\n  background("#f4f1e8")\n  circle(width / 2, height / 2, 40, "tomato")\n}\n'
 const TUNE = 'playNotes("C4 E4 G4 C5", 0.1, { repeat: true })\n'
 const PANEL = 'const lead = makeSynth("lead")\ndial("cutoff", lead, "cutoff")\ndial("resonance", lead, "resonance")\nscope(lead)\nkeyboard(lead, { octave: 4 })\nfunction draw() { background("midnightblue") }\n'
-const HANDED = 49
+const HANDED = 51
 
 // --- with no browser: which scenes are given the part, and what `pictures build` copies
 {

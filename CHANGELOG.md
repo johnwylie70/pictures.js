@@ -1,6 +1,8 @@
 # Changes
 
-## Unreleased
+## 0.4.0 (2026-11-07)
+
+Numbered to match Pyctures 0.4.0, released the same day: there is no pictures.js 0.3.0.
 
 ### New
 

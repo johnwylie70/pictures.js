@@ -42,8 +42,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 // The scenes the task is about, as a person would write them.
 const PANEL = 'const lead = makeSynth("lead")\ndial("cutoff", lead, "cutoff")\nscope(lead)\nkeyboard(lead, { octave: 4 })\nfunction draw() { background("midnightblue") }\n'
 const LASER = 'function onMouseDown() { playSound("laser") }\n'
-// How many things a scene with neither is handed: the 48 names it always had and the function that sets its size.
-const HANDED = 49
+// How many things a scene with neither is handed: the 50 names it always had and the function that sets its size.
+const HANDED = 51
 
 // --- with no browser: what a scene's text asks for
 const USES = [
