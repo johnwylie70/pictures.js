@@ -9,7 +9,7 @@
   "bin": { "pictures": "bin/pictures.mjs" },
   "files": ["pictures.js", "bin/", "three/", "sqlite/", "sound/", "dials/", "scenes/", "notation/", "visualfx/", "manners/", "kinetic/", "codealong/", "voice/", "README.md", "CHANGELOG.md", "LICENSE"],
   "engines": { "node": ">=20" },
-  "keywords": ["graphics", "canvas", "three.js", "3d", "games", "animation", "education", "sprites", "creative-coding"],
+  "keywords": ["graphics", "canvas", "three.js", "threejs", "2d", "3d", "games", "animation", "education", "sprites", "creative-coding"],
   "author": "John Wylie",
   "license": "MIT",
   "homepage": "https://www.circuitry.dev/pictures",
